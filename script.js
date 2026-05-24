@@ -1,4 +1,4 @@
 function showMessage() {
     document.getElementById("message").innerHTML =
-        "Welcome to Bharrat Puri's DevOps Portfolio 🚀";
+        "Welcome to Saurabh Suresh Chavan's DevOps Portfolio 🚀";
 }
