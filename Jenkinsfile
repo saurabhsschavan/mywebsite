@@ -19,6 +19,7 @@ pipeline {
             steps {
                 sshagent(credentials: ['webserver-ssh-key']) {
                     sh '''
+                        ssh -o StrictHostKeyChecking=no ubuntu@172.31.32.134 "sudo mkdir -p /var/www/html && sudo chown -R ubuntu:ubuntu /var/www/html"
                         rsync -avz -e "ssh -o StrictHostKeyChecking=no" \
                         ./ ubuntu@172.31.32.134:/var/www/html/
                     '''
