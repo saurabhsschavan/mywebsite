@@ -1,7 +1,7 @@
 pipeline {
-    agent { label 'aws-slave' }   // <- this makes Jenkins spin up a temp EC2 automatically
+    agent any
     triggers {
-        githubPush()   // fires when the webhook rings
+        githubPush()
     }
     stages {
         stage('Checkout') {
@@ -17,7 +17,6 @@ pipeline {
         }
         stage('Deploy') {
             steps {
-                // Uses Jenkins-managed SSH credential instead of a hardcoded key file
                 sshagent(credentials: ['webserver-ssh-key']) {
                     sh '''
                         rsync -avz -e "ssh -o StrictHostKeyChecking=no" \
@@ -35,7 +34,7 @@ pipeline {
             echo 'Deployment failed — check console logs.'
         }
         always {
-            echo 'Job finished — this temp EC2 slave will go idle and AWS will terminate it shortly.'
+            echo 'Job finished.'
         }
     }
 }
