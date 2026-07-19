@@ -17,15 +17,23 @@ pipeline {
         }
         stage('Deploy') {
             steps {
-                // Copies the website files to your web server (a separate, permanent EC2)
-                sh '''
-                    rsync -avz -e "ssh -o StrictHostKeyChecking=no -i /home/ubuntu/webserver-key.pem" \
-                    ./ ubuntu@172.31.32.134:/var/www/html/
-                '''
+                // Uses Jenkins-managed SSH credential instead of a hardcoded key file
+                sshagent(credentials: ['webserver-ssh-key']) {
+                    sh '''
+                        rsync -avz -e "ssh -o StrictHostKeyChecking=no" \
+                        ./ ubuntu@172.31.32.134:/var/www/html/
+                    '''
+                }
             }
         }
     }
     post {
+        success {
+            echo 'Deployed successfully.'
+        }
+        failure {
+            echo 'Deployment failed — check console logs.'
+        }
         always {
             echo 'Job finished — this temp EC2 slave will go idle and AWS will terminate it shortly.'
         }
